@@ -30,76 +30,63 @@
         }
 
         /* War Diary Theme for Obsidian */
+        /* War Diary Theme */
         body {
-            /* CHANGE THESE TO MATCH YOUR WAR DIARY COLORS */
-            --accent: #00E676;
-            /* your accent color */
-            --accent-hover: #00C853;
-            /* slightly darker accent */
-
-            /* Background colors */
-            --background-primary: #1a1a2e;
-            /* main background */
-            --background-secondary: #16213e;
-            /* sidebar, panels */
-            --background-secondary-alt: #0f3460;
-            /* alternating elements */
-            --text-normal: #e0e0e0;
-            /* normal text */
-            --text-muted: #a0a0b0;
-            /* muted text */
-
-            /* Accent colors */
-            --interactive-accent: #00E676;
-            --interactive-accent-hover: #00C853;
-            --link-color: #00E676;
-            --link-hover-color: #00C853;
-
-            /* Borders & dividers */
-            --divider-color: #2a2a4a;
+            --accent: #22d3ee;
+            --accent-hover: #06b6d4;
+            --background-primary: #040910;
+            --background-secondary: #070d18;
+            --background-secondary-alt: #0a1220;
+            --text-normal: #c8d6e5;
+            --text-muted: #6b7d94;
+            --interactive-accent: #22d3ee;
+            --interactive-accent-hover: #06b6d4;
+            --link-color: #22d3ee;
+            --link-hover-color: #06b6d4;
+            --divider-color: #111a2a;
         }
 
         :root {
-            --bg: #06080d;
-            --bg2: #0a0e15;
-            --panel: #0d121a;
-            --panel2: #111823;
-            --line: #1a2331;
-            --line2: #2a3a50;
-            --tx: #e8eef7;
-            --tx2: #9aabc0;
-            --tx3: #6b7d94;
-            --acc: #34d399;
-            --acc2: #22d3ee;
-            --acc-dim: rgba(52, 211, 153, .09);
-            --acc-line: rgba(52, 211, 153, .35);
-            --rose: #fb7185;
-            --amber: #fbbf24;
-            --code: #141c27;
-            --pre: #05080c;
-            --grad: linear-gradient(135deg, #34d399, #22d3ee);
+            --bg: #040910;
+            --bg2: #070d18;
+            --panel: #0a1220;
+            --panel2: #0d1525;
+            --line: #111a2a;
+            --line2: #1a2a40;
+            --tx: #c8d6e5;
+            --tx2: #8899aa;
+            --tx3: #556677;
+            --acc: #22d3ee;
+            --acc2: #06b6d4;
+            --acc-dim: rgba(34, 211, 238, .07);
+            --acc-line: rgba(34, 211, 238, .3);
+            --rose: #f43f5e;
+            --amber: #f59e0b;
+            --code: #0a1220;
+            --pre: #03070e;
+            --grad: linear-gradient(135deg, #22d3ee, #06b6d4);
             --r: 14px;
             --pad: clamp(15px, 2.4vw, 34px);
         }
 
         html[data-theme="light"] {
-            --bg: #f5f7fb;
-            --bg2: #eef2f8;
+            --bg: #eef2f8;
+            --bg2: #e5ecf4;
             --panel: #ffffff;
-            --panel2: #f8fafd;
-            --line: #e1e8f1;
-            --line2: #c9d5e4;
-            --tx: #0a1220;
-            --tx2: #4a5b72;
-            --tx3: #7a8ba3;
-            --acc: #059669;
-            --acc2: #0891b2;
-            --acc-dim: rgba(5, 150, 105, .08);
-            --acc-line: rgba(5, 150, 105, .3);
+            --panel2: #f4f8fc;
+            --line: #d0d8e4;
+            --line2: #b8c4d4;
+            --tx: #0a1520;
+            --tx2: #3a4d62;
+            --tx3: #6a7d92;
+            --acc: #0891b2;
+            --acc2: #06b6d4;
+            --acc-dim: rgba(8, 145, 178, .06);
+            --acc-line: rgba(8, 145, 178, .25);
             --rose: #e11d48;
-            --amber: #b45309;
-            --code: #eef2f7;
-            --pre: #0a1220;
+            --amber: #d97706;
+            --code: #e8eef6;
+            --pre: #0a1520;
         }
 
         body {
@@ -122,8 +109,8 @@
             height: 340px;
             pointer-events: none;
             z-index: 0;
-            background: radial-gradient(60% 100% at 22% 0%, rgba(52, 211, 153, .13), transparent 62%),
-                radial-gradient(50% 100% at 82% 0%, rgba(34, 211, 238, .09), transparent 60%);
+            background: radial-gradient(60% 100% at 22% 0%, rgba(34, 211, 238, .1), transparent 62%),
+                radial-gradient(50% 100% at 82% 0%, rgba(6, 182, 212, .07), transparent 60%);
         }
 
         html[data-theme="light"] body::before {
@@ -731,7 +718,7 @@
             margin: 10px 0;
             border: 1px solid var(--line);
             border-radius: 9px;
-            overflow: hidden
+            overflow: hidden;
         }
 
         .bd th {
@@ -742,13 +729,21 @@
             border-bottom: 1px solid var(--line);
             text-transform: uppercase;
             letter-spacing: .06em;
-            color: var(--tx3)
+            color: var(--tx3);
+            font-weight: 600;
         }
 
         .bd td {
             padding: 7px 10px;
             border-bottom: 1px solid var(--line);
-            color: var(--tx2)
+            color: var(--tx2);
+            text-align: left;
+        }
+
+        .bd td:first-child {
+            font-weight: 600;
+            color: var(--tx);
+            white-space: nowrap;
         }
 
         .sub {
@@ -1430,13 +1425,41 @@
             for (const raw of lines) {
                 if (raw.trim().startsWith('```')) {if (pre) {out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; buf = []; pre = false;} else {fl(); pre = true;} continue;}
                 if (pre) {buf.push(raw); continue;}
+                // Track table state
+                if (!window._tbl) window._tbl = {open: false, head: false};
+
                 if (/^\s*\|/.test(raw) && raw.includes('|')) {
-                    fl(); const c = raw.trim().replace(/^\||\|$/g, '').split('|');
-                    if (c.every(x => /^[\s:-]+$/.test(x))) continue;
-                    if (!out.endsWith('</table>')) out += '<table><tbody>';
-                    out += '<tr>' + c.map(x => `<td>${inline(x.trim())}</td>`).join('') + '</tr>'; continue;
+                    fl();
+                    const c = raw.trim().replace(/^\||\|$/g, '').split('|');
+
+                    // Skip separator row (--- | --- | ---)
+                    if (c.every(x => /^[\s:\-]+$/.test(x.trim()))) {
+                        window._tbl.head = true;
+                        continue;
+                    }
+
+                    if (!window._tbl.open) {
+                        out += '<table><thead>';
+                        window._tbl.open = true;
+                        window._tbl.head = true;
+                    }
+
+                    const tag = window._tbl.head ? 'th' : 'td';
+                    out += '<tr>' + c.map(x => `<${tag}>${inline(x.trim())}</${tag}>`).join('') + '</tr>';
+
+                    if (window._tbl.head) {
+                        out += '</thead><tbody>';
+                        window._tbl.head = false;
+                    }
+                    continue;
                 }
-                if (out.endsWith('</tr>')) out += '</tbody></table>';
+
+                // Close table when we hit a non-table line
+                if (window._tbl.open) {
+                    if (!out.endsWith('</tbody>')) out += '</tbody>';
+                    out += '</table>';
+                    window._tbl.open = false;
+                }
                 const l = raw;
                 if (/^####\s/.test(l)) {fl(); out += `<h5>${inline(l.slice(5))}</h5>`;}
                 else if (/^###\s/.test(l)) {fl(); out += `<h4>${inline(l.slice(4))}</h4>`;}
