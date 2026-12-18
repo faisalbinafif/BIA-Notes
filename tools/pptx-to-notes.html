@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPTX → notes JSON</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;background:#06080d;color:#e8eef7;line-height:1.55}
+  h1{font-size:18px;margin:0 0 4px;font-family:Sora,sans-serif} p.s{color:#9aabc0;font-size:13px;margin:0 0 20px}
+  .drop{border:2px dashed #2a3a50;border-radius:12px;padding:34px;text-align:center;cursor:pointer;background:#0d121a}
+  .drop:hover{border-color:#34d399}
+  label{display:block;font-size:11px;color:#9aabc0;margin:14px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid #1a2331;border-radius:8px;background:#0a0e15;color:#e8eef7;font:inherit;font-size:13px}
+  textarea{font-family:ui-monospace,Menlo,monospace;min-height:120px}
+  button{padding:9px 16px;border-radius:8px;border:1px solid #1a2331;background:#111823;color:#e8eef7;font:inherit;cursor:pointer;margin-top:14px}
+  button.go{background:linear-gradient(135deg,#34d399,#22d3ee);border:0;color:#04140f;font-weight:700}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .stat{font-size:12px;color:#9aabc0;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<h1>PowerPoint → notes JSON</h1>
+<p class="s">Slide text is extracted in your browser. Nothing is uploaded. One slide becomes one draft note — treat the output as a first pass and rewrite it into real notes.</p>
+<div class="drop" id="drop"><input type="file" id="file" accept=".pptx" hidden><div>Click to choose a .pptx</div></div>
+<label for="cls">Assign every slide to class</label>
+<select id="cls"></select>
+<label for="tags">Default tags</label>
+<input id="tags" placeholder="imported, review">
+<label for="out">Draft JSON — edit freely</label>
+<textarea id="out" readonly></textarea>
+<div class="stat" id="stat"></div>
+<button class="go" id="dl" disabled>Download notes.json</button>
+<script>
+const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const CLASSES=[
+  {id:'c1',name:'Class 01 · Induction & InfoSec Fundamentals'},
+  {id:'c2',name:'Class 02 · Network Fundamentals I'},
+  {id:'c3',name:'Class 03 · Network Fundamentals II'},
+  {id:'c4',name:'Class 04 · Advanced Networking I'},
+  {id:'c5',name:'Class 05 · Advanced Networking II'},
+  {id:'c6',name:'General / Unsorted'}];
+$('#cls').innerHTML=CLASSES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+$('#drop').onclick=()=>$('#file').click();
+$('#drop').ondragover=e=>e.preventDefault();
+$('#drop').ondrop=e=>{e.preventDefault();go(e.dataTransfer.files[0]);};
+$('#file').onchange=e=>go(e.target.files[0]);
+function texts(xml){
+  const out=[]; const re=/<a:p[^>]*>([\s\S]*?)<\/a:p>/g; let m;
+  while((m=re.exec(xml))){
+    const t=[...m[1].matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)].map(x=>x[1]).join('')
+      .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').trim();
+    if(t)out.push(t);
+  }
+  return out;
+}
+async function go(file){
+  if(!file)return; $('#stat').textContent='Reading deck…';
+  const zip=await JSZip.loadAsync(file);
+  const slides=Object.keys(zip.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p))
+    .sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
+  const notes=[];
+  for(const p of slides){
+    const ps=texts(await zip.file(p).async('string'));
+    if(!ps.length)continue;
+    const [title,...rest]=ps;
+    notes.push({id:uid(),title:title.slice(0,120),classId:$('#cls').value,date:today(),
+      status:'not-started',priority:'none',starred:false,
+      tags:$('#tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+      summary:(rest[0]||'').slice(0,220),
+      body:rest.slice(1).map(x=>`- ${x}`).join('\n'),terms:[],test:[],commands:[]});
+  }
+  $('#out').value=JSON.stringify({version:1,classes:CLASSES,notes},null,2);
+  $('#stat').textContent=`${notes.length} slide(s) converted. Clean the text, then download.`;
+  $('#dl').disabled=!notes.length;
+}
+$('#dl').onclick=()=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([$('#out').value],{type:'application/json'}));
+  a.download=`notes-from-pptx-${today()}.json`;a.click();URL.revokeObjectURL(a.href);};
+</script>
+</body>
+</html>

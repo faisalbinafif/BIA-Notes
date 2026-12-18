@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>BIA-Notes — Personal Study Base</title>
+    <meta name="description"
+        content="Local-first cybersecurity study base. Classes, tags, self-test questions, offline support, JSON export.">
+    <meta name="theme-color" content="#070c11">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BIA-Notes">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0
+        }
+
+        /* War Diary Theme for Obsidian */
+        body {
+            /* CHANGE THESE TO MATCH YOUR WAR DIARY COLORS */
+            --accent: #00E676;
+            /* your accent color */
+            --accent-hover: #00C853;
+            /* slightly darker accent */
+
+            /* Background colors */
+            --background-primary: #1a1a2e;
+            /* main background */
+            --background-secondary: #16213e;
+            /* sidebar, panels */
+            --background-secondary-alt: #0f3460;
+            /* alternating elements */
+            --text-normal: #e0e0e0;
+            /* normal text */
+            --text-muted: #a0a0b0;
+            /* muted text */
+
+            /* Accent colors */
+            --interactive-accent: #00E676;
+            --interactive-accent-hover: #00C853;
+            --link-color: #00E676;
+            --link-hover-color: #00C853;
+
+            /* Borders & dividers */
+            --divider-color: #2a2a4a;
+        }
+
+        :root {
+            --bg: #06080d;
+            --bg2: #0a0e15;
+            --panel: #0d121a;
+            --panel2: #111823;
+            --line: #1a2331;
+            --line2: #2a3a50;
+            --tx: #e8eef7;
+            --tx2: #9aabc0;
+            --tx3: #6b7d94;
+            --acc: #34d399;
+            --acc2: #22d3ee;
+            --acc-dim: rgba(52, 211, 153, .09);
+            --acc-line: rgba(52, 211, 153, .35);
+            --rose: #fb7185;
+            --amber: #fbbf24;
+            --code: #141c27;
+            --pre: #05080c;
+            --grad: linear-gradient(135deg, #34d399, #22d3ee);
+            --r: 14px;
+            --pad: clamp(15px, 2.4vw, 34px);
+        }
+
+        html[data-theme="light"] {
+            --bg: #f5f7fb;
+            --bg2: #eef2f8;
+            --panel: #ffffff;
+            --panel2: #f8fafd;
+            --line: #e1e8f1;
+            --line2: #c9d5e4;
+            --tx: #0a1220;
+            --tx2: #4a5b72;
+            --tx3: #7a8ba3;
+            --acc: #059669;
+            --acc2: #0891b2;
+            --acc-dim: rgba(5, 150, 105, .08);
+            --acc-line: rgba(5, 150, 105, .3);
+            --rose: #e11d48;
+            --amber: #b45309;
+            --code: #eef2f7;
+            --pre: #0a1220;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--tx);
+            font-size: 14.5px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: clip;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 340px;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(60% 100% at 22% 0%, rgba(52, 211, 153, .13), transparent 62%),
+                radial-gradient(50% 100% at 82% 0%, rgba(34, 211, 238, .09), transparent 60%);
+        }
+
+        html[data-theme="light"] body::before {
+            opacity: .55
+        }
+
+        ::-webkit-scrollbar {
+            width: 9px;
+            height: 9px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--line2);
+            border-radius: 9px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        .dsp {
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            letter-spacing: -.025em
+        }
+
+        .mn {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer
+        }
+
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit
+        }
+
+        svg {
+            display: block
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px;
+            border-radius: 6px
+        }
+
+        /* header */
+        header.top {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px var(--pad);
+            padding-top: calc(10px + env(safe-area-inset-top));
+            background: color-mix(in srgb, var(--panel) 82%, transparent);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .mark {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--grad);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 1px rgba(52, 211, 153, .25), 0 4px 16px -4px rgba(52, 211, 153, .5)
+        }
+
+        .mark svg {
+            width: 15px;
+            height: 15px;
+            color: #04140f
+        }
+
+        .brand {
+            font-size: 15.5px;
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .brand em {
+            font-style: normal;
+            color: var(--tx3);
+            font-weight: 500
+        }
+
+        .sw {
+            position: relative;
+            flex: 1 1 auto;
+            max-width: 420px;
+            min-width: 60px
+        }
+
+        .sw svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            color: var(--tx3);
+            pointer-events: none
+        }
+
+        #q {
+            width: 100%;
+            padding: 8px 11px 8px 33px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--bg2);
+            font-size: 13px;
+            outline: none;
+            transition: .16s
+        }
+
+        #q::placeholder {
+            color: var(--tx3)
+        }
+
+        #q:focus {
+            border-color: var(--acc-line);
+            background: var(--panel);
+            box-shadow: 0 0 0 3px var(--acc-dim)
+        }
+
+        .hg {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-left: auto
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--panel);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--tx2);
+            white-space: nowrap;
+            transition: .16s
+        }
+
+        .btn:hover {
+            border-color: var(--line2);
+            color: var(--tx);
+            background: var(--panel2)
+        }
+
+        .btn svg {
+            width: 13px;
+            height: 13px
+        }
+
+        .btn.prim {
+            background: var(--grad);
+            border-color: transparent;
+            color: #04140f;
+            font-weight: 600;
+            box-shadow: 0 4px 18px -6px rgba(52, 211, 153, .65)
+        }
+
+        .btn.prim:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px)
+        }
+
+        .btn.sm {
+            padding: 4px 9px;
+            font-size: 11px;
+            border-radius: 7px
+        }
+
+        .btn.ic {
+            padding: 7px;
+            border-radius: 9px
+        }
+
+        .btn.gh {
+            border-color: transparent;
+            background: none
+        }
+
+        .btn.gh:hover {
+            background: var(--panel2)
+        }
+
+        .btn.dn:hover {
+            color: var(--rose);
+            border-color: var(--rose)
+        }
+
+        .menu {
+            display: none
+        }
+
+        /* shell — fluid, no gutters */
+        .shell {
+            display: grid;
+            grid-template-columns: 264px minmax(0, 1fr);
+            min-height: calc(100vh - 57px);
+            position: relative;
+            z-index: 1
+        }
+
+        aside {
+            border-right: 1px solid var(--line);
+            background: color-mix(in srgb, var(--bg2) 70%, transparent);
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            min-width: 0
+        }
+
+        main {
+            width: 100%;
+            min-width: 0;
+            padding: var(--pad);
+            padding-bottom: 96px
+        }
+
+        .lbl {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .11em;
+            text-transform: uppercase;
+            color: var(--tx3);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 1px;
+            min-width: 0
+        }
+
+        .nv {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            min-width: 0;
+            padding: 7px 9px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--tx2);
+            text-align: left;
+            transition: .14s
+        }
+
+        .nv:hover {
+            background: var(--panel);
+            border-color: var(--line);
+            color: var(--tx)
+        }
+
+        .nv.on {
+            background: var(--acc-dim);
+            border-color: var(--acc-line);
+            color: var(--acc);
+            font-weight: 600
+        }
+
+        .nv svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            opacity: .8
+        }
+
+        .nv .t {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0
+        }
+
+        .nv .c {
+            font-size: 10.5px;
+            color: var(--tx3);
+            flex-shrink: 0
+        }
+
+        .nv.on .c {
+            color: inherit;
+            opacity: .75
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px
+        }
+
+        .tg {
+            padding: 2px 7px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--panel);
+            font-size: 10.5px;
+            color: var(--tx3);
+            transition: .14s;
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .tg:hover {
+            border-color: var(--line2);
+            color: var(--tx2)
+        }
+
+        .tg.on {
+            background: var(--acc-dim);
+            border-color: var(--acc-line);
+            color: var(--acc)
+        }
+
+        .sf {
+            margin-top: auto;
+            padding-top: 13px;
+            border-top: 1px solid var(--line);
+            font-size: 10.5px;
+            color: var(--tx3)
+        }
+
+        /* head */
+        .mh {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .mh h1 {
+            font-size: 19px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: -.02em;
+            font-family: 'Sora', sans-serif
+        }
+
+        .cnt {
+            font-size: 11.5px;
+            color: var(--tx3);
+            margin-left: 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 400
+        }
+
+        /* cards */
+        .card {
+            position: relative;
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            background: var(--panel);
+            padding: clamp(14px, 1.4vw, 19px);
+            margin-bottom: 13px;
+            transition: .18s;
+            min-width: 0
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--r);
+            pointer-events: none;
+            box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+            transition: .25s
+        }
+
+        .card:hover {
+            border-color: var(--line2);
+            transform: translateY(-1px)
+        }
+
+        .card:hover::after {
+            box-shadow: 0 10px 30px -18px rgba(52, 211, 153, .5)
+        }
+
+        .ct {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            justify-content: space-between;
+            align-items: flex-start
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.38;
+            flex: 1;
+            min-width: 170px;
+            letter-spacing: -.015em;
+            font-family: 'Sora', sans-serif
+        }
+
+        .pr {
+            font-size: 10.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 2px 8px;
+            border-radius: 5px;
+            letter-spacing: .02em
+        }
+
+        .pr.critical {
+            color: var(--rose);
+            background: rgba(251, 113, 133, .1);
+            border: 1px solid rgba(251, 113, 133, .28)
+        }
+
+        .pr.high {
+            color: var(--amber);
+            background: rgba(251, 191, 36, .09);
+            border: 1px solid rgba(251, 191, 36, .25)
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 8px;
+            font-size: 11px;
+            color: var(--tx3);
+            margin-top: 7px;
+            align-items: center
+        }
+
+        .meta .cl {
+            color: var(--acc);
+            font-weight: 500
+        }
+
+        .meta .st {
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .meta .st::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: .9
+        }
+
+        .st.studied {
+            color: var(--acc)
+        }
+
+        .st.studying {
+            color: var(--amber)
+        }
+
+        .st.revision {
+            color: var(--rose)
+        }
+
+        .meta .tgl {
+            color: var(--tx3);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px
+        }
+
+        .meta .tgl:hover {
+            color: var(--acc);
+            text-decoration: underline;
+            text-underline-offset: 2px
+        }
+
+        .sum {
+            margin: 11px 0 0;
+            font-size: 13px;
+            color: var(--tx2)
+        }
+
+        .bd {
+            margin-top: 12px;
+            font-size: 13.5px;
+            overflow-wrap: anywhere
+        }
+
+        .bd h4 {
+            margin: 16px 0 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--acc);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-family: 'Sora', sans-serif
+        }
+
+        .bd h5 {
+            margin: 12px 0 4px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--tx)
+        }
+
+        .bd p {
+            margin: 8px 0;
+            color: var(--tx2)
+        }
+
+        .bd ul,
+        .bd ol {
+            margin: 8px 0;
+            padding-left: 19px;
+            color: var(--tx2)
+        }
+
+        .bd li {
+            margin: 3px 0
+        }
+
+        .bd strong {
+            color: var(--tx);
+            font-weight: 600
+        }
+
+        .bd em {
+            color: var(--tx2)
+        }
+
+        .bd code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            background: var(--code);
+            padding: 1.5px 5px;
+            border-radius: 4px;
+            color: var(--acc);
+            border: 1px solid var(--line);
+            overflow-wrap: anywhere
+        }
+
+        .bd pre {
+            margin: 10px 0;
+            background: var(--pre);
+            color: #d5e3f5;
+            padding: 12px 14px;
+            border-radius: 10px;
+            overflow-x: auto;
+            max-width: 100%;
+            border: 1px solid var(--line)
+        }
+
+        .bd pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+            font-size: 12px;
+            line-height: 1.65;
+            border: none;
+            white-space: pre
+        }
+
+        .bd blockquote {
+            margin: 10px 0;
+            padding: 8px 14px;
+            background: var(--acc-dim);
+            border-left: 2px solid var(--acc);
+            border-radius: 0 9px 9px 0;
+            font-size: 12.5px;
+            color: var(--tx2)
+        }
+
+        .bd table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin: 10px 0;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            overflow: hidden
+        }
+
+        .bd th {
+            background: var(--panel2);
+            text-align: left;
+            font-size: 10.5px;
+            padding: 7px 10px;
+            border-bottom: 1px solid var(--line);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--tx3)
+        }
+
+        .bd td {
+            padding: 7px 10px;
+            border-bottom: 1px solid var(--line);
+            color: var(--tx2)
+        }
+
+        .sub {
+            border-top: 1px solid var(--line);
+            margin-top: 14px;
+            padding-top: 11px
+        }
+
+        .sl {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--tx3);
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px
+        }
+
+        .chip {
+            font-size: 10.5px;
+            padding: 2px 8px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--panel2);
+            color: var(--tx2)
+        }
+
+        .sub ol {
+            margin: 0;
+            padding-left: 17px;
+            font-size: 12.5px;
+            color: var(--tx2)
+        }
+
+        .sub li {
+            margin: 3px 0
+        }
+
+        .acts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line)
+        }
+
+        .empty {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--tx3);
+            border: 1px dashed var(--line2);
+            border-radius: var(--r)
+        }
+
+        .empty h3 {
+            color: var(--tx);
+            font-size: 15px;
+            margin: 0 0 6px;
+            font-family: 'Sora', sans-serif
+        }
+
+        .empty p {
+            margin: 0 0 16px;
+            font-size: 13px
+        }
+
+        /* modal */
+        .scrim {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 11, .75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 26px 14px;
+            z-index: 60;
+            overflow: auto
+        }
+
+        .scrim[hidden] {
+            display: none
+        }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--line2);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 640px;
+            padding: 20px;
+            box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8)
+        }
+
+        .modal h2 {
+            font-size: 15px;
+            margin: 0 0 16px;
+            font-family: 'Sora', sans-serif
+        }
+
+        .f {
+            margin-bottom: 12px
+        }
+
+        .f label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--tx3);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: .07em
+        }
+
+        .f input,
+        .f select,
+        .f textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--bg2);
+            font-size: 13px;
+            outline: none;
+            transition: .15s
+        }
+
+        .f input:focus,
+        .f select:focus,
+        .f textarea:focus {
+            border-color: var(--acc-line);
+            background: var(--panel);
+            box-shadow: 0 0 0 3px var(--acc-dim)
+        }
+
+        .f textarea {
+            resize: vertical;
+            min-height: 72px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px
+        }
+
+        .mf {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line)
+        }
+
+        .sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0)
+        }
+
+        /* ultra-wide: use the space with two columns */
+        @media(min-width:1560px) {
+            #list {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+                align-items: start
+            }
+
+            .card {
+                margin-bottom: 0
+            }
+        }
+
+        /* narrow desktop / tablet landscape */
+        @media(max-width:1150px) {
+            .shell {
+                grid-template-columns: 224px minmax(0, 1fr)
+            }
+        }
+
+        /* tablet + phone: sidebar becomes a drawer */
+        @media(max-width:900px) {
+            .shell {
+                grid-template-columns: 1fr
+            }
+
+            .menu {
+                display: inline-flex
+            }
+
+            aside {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: min(86vw, 318px);
+                z-index: 70;
+                background: var(--bg2);
+                border-right: 1px solid var(--line);
+                transform: translateX(-102%);
+                transition: transform .22s ease;
+                overflow-y: auto;
+                padding-top: calc(16px + env(safe-area-inset-top))
+            }
+
+            body.nav-open aside {
+                transform: none;
+                box-shadow: 0 0 60px rgba(0, 0, 0, .65)
+            }
+
+            .drawer-scrim {
+                position: fixed;
+                inset: 0;
+                background: rgba(3, 6, 11, .6);
+                z-index: 65;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s
+            }
+
+            body.nav-open .drawer-scrim {
+                opacity: 1;
+                pointer-events: auto
+            }
+
+            .brand em {
+                display: none
+            }
+
+            .g2 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        /* phone */
+        @media(max-width:620px) {
+            body {
+                font-size: 14px
+            }
+
+            .btn .pl {
+                display: none
+            }
+
+            .mh {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px
+            }
+
+            .mh .hg {
+                flex-wrap: wrap;
+                margin: 0
+            }
+
+            .mh h1 {
+                font-size: 17px
+            }
+
+            .card h3 {
+                font-size: 15px
+            }
+
+            .acts .btn {
+                flex: 1 1 auto;
+                justify-content: center
+            }
+
+            .modal {
+                border-radius: 0;
+                max-width: 100%;
+                min-height: 100vh;
+                padding: 16px;
+                padding-top: calc(16px + env(safe-area-inset-top))
+            }
+
+            .scrim {
+                padding: 0
+            }
+
+            .mf {
+                position: sticky;
+                bottom: 0;
+                background: var(--panel);
+                padding-bottom: calc(14px + env(safe-area-inset-bottom))
+            }
+        }
+
+        /* touch: larger hit areas */
+        @media(hover:none) {
+            .btn.sm {
+                padding: 7px 11px;
+                font-size: 11.5px
+            }
+
+            .nv {
+                padding: 9px
+            }
+
+            .tg {
+                padding: 4px 9px
+            }
+        }
+
+        @media print {
+
+            aside,
+            header.top,
+            .acts,
+            .no-print,
+            .drawer-scrim {
+                display: none !important
+            }
+
+            body::before {
+                display: none
+            }
+
+            .shell {
+                grid-template-columns: 1fr
+            }
+
+            #list {
+                display: block !important
+            }
+
+            .card {
+                break-inside: avoid;
+                border-color: #ccc;
+                transform: none;
+                margin-bottom: 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h2 class="sr">BIA-Notes — local-first study base with classes, tags, statuses, search and export.</h2>
+
+    <header class="top">
+        <button class="btn ic menu" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 4 5.5v7C4 18 8 21.3 12 22c4-.7 8-4 8-9.5v-7z" />
+                <path d="m8.5 12 2.4 2.4 4.6-5" />
+            </svg></span>
+        <span class="brand dsp">BIA-Notes</span>
+        <div class="sw">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input id="q" type="search" placeholder="Search notes, tags, terms…  ⌘K" aria-label="Search notes">
+        </div>
+        <div class="hg">
+            <button class="btn ic" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"></button>
+            <button class="btn ic" id="installBtn" title="Install app" aria-label="Install app" hidden><svg
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M4 19h16" />
+                </svg></button>
+            <button class="btn prim" id="newBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.4" stroke-linecap="round">
+                    <path d="M5 12h14M12 5v14" />
+                </svg><span class="pl">New note</span></button>
+        </div>
+    </header>
+    <div class="drawer-scrim" id="navScrim"></div>
+    <div class="shell">
+        <aside id="sidebar"></aside>
+        <main>
+            <div class="mh">
+                <div>
+                    <h1 id="viewTitle">All notes<span class="cnt" id="viewCount"></span></h1>
+                </div>
+                <div class="hg no-print" style="margin:0">
+                    <button class="btn sm" id="jsonBtn">Backup JSON</button>
+                    <button class="btn sm" id="mdBtn">Markdown</button>
+                    <button class="btn sm" id="importBtn">Import</button>
+                    <button class="btn sm" id="printBtn">Print</button>
+                    <input id="file" type="file" accept=".json,application/json" hidden>
+                </div>
+            </div>
+            <div id="list"></div>
+        </main>
+    </div>
+
+    <div class="scrim" id="scrim" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+            <h2 id="mTitle">New note</h2>
+            <div class="f"><label for="fTitle">Title</label><input id="fTitle"
+                    placeholder="e.g. VLAN trunking and 802.1Q tagging"></div>
+            <div class="g2">
+                <div class="f"><label for="fClass">Class</label><select id="fClass"></select></div>
+                <div class="f"><label for="fStatus">Status</label><select id="fStatus">
+                        <option value="not-started">Not started</option>
+                        <option value="studying">Studying</option>
+                        <option value="studied">Studied</option>
+                        <option value="needs-revision">Needs revision</option>
+                    </select></div>
+            </div>
+            <div class="g2">
+                <div class="f"><label for="fPrio">Priority</label><select id="fPrio">
+                        <option value="none">None</option>
+                        <option value="high">High priority</option>
+                        <option value="exam-critical">Exam-critical</option>
+                    </select></div>
+                <div class="f"><label for="fTags">Tags (comma separated)</label><input id="fTags"
+                        placeholder="vlan, trunking"></div>
+            </div>
+            <div class="f"><label for="fSummary">Summary</label><textarea id="fSummary"
+                    style="min-height:54px;font-family:Inter,sans-serif"></textarea></div>
+            <div class="f"><label for="fBody">Body — markdown: ### heading · - list · 1. list · &gt; quote · ``` code ·
+                    | table |</label><textarea id="fBody" style="min-height:150px"></textarea></div>
+            <div class="f"><label for="fTerms">Key terms (one per line)</label><textarea id="fTerms"
+                    style="min-height:54px"></textarea></div>
+            <div class="f"><label for="fTest">Self-test questions (one per line)</label><textarea id="fTest"
+                    style="min-height:54px"></textarea></div>
+            <div class="f"><label for="fCmd">Commands / lab (one per line)</label><textarea id="fCmd"
+                    style="min-height:54px"></textarea></div>
+            <div class="mf">
+                <button class="btn" id="cancelBtn">Cancel</button>
+                <button class="btn prim" id="saveBtn">Save note</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const $ = s => document.querySelector(s);
+        const I = {
+            layers: '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9A1 1 0 0 0 22 17"/>',
+            star: '<path d="M11.5 2.3a.5.5 0 0 1 1 0l2.3 4.7a2 2 0 0 0 1.6 1.2l5.2.7a.5.5 0 0 1 .3.9l-3.7 3.6a2 2 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2 2 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2 2 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.7a2 2 0 0 0 1.6-1.2z"/>',
+            flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2q2 0 3.1-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/>',
+            folder: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.2 10H20a2 2 0 0 1 1.9 2.5l-1.5 6a2 2 0 0 1-2 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.7.9l.8 1.2a2 2 0 0 0 1.7.9H18a2 2 0 0 1 2 2v2"/>',
+            pencil: '<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/>',
+            trash: '<path d="M10 11v6M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+            copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+            next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+            sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+            moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/>',
+            plus: '<path d="M5 12h14M12 5v14"/>'
+        };
+        const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+        const uid = () => Math.random().toString(36).slice(2, 10);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        const today = () => new Date().toISOString().slice(0, 10);
+        const SL = {'not-started': 'Not started', studying: 'Studying', studied: 'Studied', 'needs-revision': 'Needs revision'};
+        const SC = {'not-started': '', studying: 'studying', studied: 'studied', 'needs-revision': 'revision'};
+        const CYCLE = ['not-started', 'studying', 'studied', 'needs-revision'];
+
+        const N = o => ({id: uid(), date: '2026-12-18', status: 'not-started', priority: 'none', starred: false, tags: [], terms: [], test: [], commands: [], ...o});
+
+        const SEED = {
+            theme: 'dark',
+            classes: [
+                {id: 'c1', name: 'Class 01 · Induction & InfoSec Fundamentals'},
+                {id: 'c2', name: 'Class 02 · Network Fundamentals I'},
+                {id: 'c3', name: 'Class 03 · Network Fundamentals II'},
+                {id: 'c4', name: 'Class 04 · Advanced Networking I'},
+                {id: 'c5', name: 'Class 05 · Advanced Networking II'},
+                {id: 'c6', name: 'General / Unsorted'}
+            ],
+            notes: [
+                N({
+                    title: 'Subnetting and supernetting overview', classId: 'c4', priority: 'high', tags: ['subnetting', 'supernetting', 'ipv6'],
+                    summary: 'Subnetting splits one large network into smaller subnetworks. Supernetting does the reverse — it merges networks into a single larger entity called a supernet.',
+                    body: "### Two inverse operations\n- **Subnetting** — a large network is segmented into several smaller subnetworks.\n- **Supernetting** — multiple networks are aggregated into a larger entity, a *supernet*.\n\nBoth exist to make better use of the address space: subnetting slows depletion by matching allocation to real host counts, supernetting slows depletion by collapsing waste.\n\n> They are opposites, but the goal is identical — keep the address space usable for longer.",
+                    terms: ['subnetting', 'supernetting', 'supernet', 'address depletion'],
+                    test: ['State the difference between subnetting and supernetting.', 'Why do both techniques exist if they do opposite things?']
+                }),
+                N({
+                    title: 'VLSM and FLSM', classId: 'c4', priority: 'exam-critical', tags: ['vlsm', 'flsm', 'subnetting'],
+                    summary: 'VLSM partitions address space into subnets of different sizes; FLSM partitions it into subnets of identical size. Subnetting converts network bits into host bits.',
+                    body: "In the subnetting process, **network bits are converted into host bits**. It lets an administrator carve a class A, B or C block into smaller segments.\n\n### Variable Length Subnet Mask (VLSM)\nPartitioning the address space into subnets of **different sizes**. Matches each segment to its real host requirement, so a point-to-point link does not get a /24 it will never fill.\n\n### Fixed Length Subnet Mask (FLSM)\nPartitioning the address space into subnets of the **same size**. Simpler to calculate and document, but wastes addresses wherever a segment is smaller than the mask allows.\n\n| | VLSM | FLSM |\n| --- | --- | --- |\n| Subnet sizes | Differ | Identical |\n| Address efficiency | High | Low |\n| Calculation effort | Higher | Lower |\n| Typical use | Production design | Teaching, uniform segments |\n\n> Exam trap: VLSM is not a different protocol, only a different allocation policy.",
+                    terms: ['VLSM', 'FLSM', 'network bits', 'host bits'],
+                    test: ['Define VLSM and FLSM in one sentence each.', 'Which wastes more addresses, and why?'],
+                    commands: ['# VLSM planning: largest segment first, then work down']
+                }),
+                N({
+                    title: 'Supernetting and route aggregation', classId: 'c4', tags: ['supernetting', 'cidr', 'routing'],
+                    summary: 'Supernetting merges subnetworks into one larger network. It raises the host count, lowers the number of advertised networks, and is how ISPs keep routing tables small.',
+                    body: "Supernetting is a method for **merging multiple subnetworks into one larger network** — effectively the reverse of subnetting.\n\nIt **increases the quantity of host addresses while reducing the number of network addresses**. Fewer, larger entries mean smaller routing tables and less churn when a customer link flaps.\n\nISPs use supernetting to optimise IP allocation and to advertise contiguous customer blocks as a single route. The mechanism is CIDR: shorten the prefix, and adjacent blocks collapse into one.\n\n```\n192.168.0.0/24\n192.168.1.0/24   ->  192.168.0.0/22\n192.168.2.0/24\n192.168.3.0/24\n```\n\n> Route aggregation is the operational name for supernetting at the routing layer.",
+                    terms: ['supernetting', 'route aggregation', 'CIDR', 'routing table'],
+                    test: ['How does supernetting affect routing table size?', 'Collapse 10.0.0.0/24 through 10.0.3.0/24 into one prefix.'],
+                    commands: ['# aggregate four adjacent /24s into one /22']
+                }),
+                N({
+                    title: 'Routing and routing protocols', classId: 'c4', priority: 'high', tags: ['routing', 'protocols'],
+                    summary: 'Routing is selecting the path a packet takes from source to destination. Routing protocols let routers exchange the information needed to make that selection.',
+                    body: "### Routing\nRouting is the process of **creating a route for data packets** — choosing the path along which data travels from source to destination.\n\n### Routing protocols\nProtocols that let routers **communicate with one another**, so a route can be selected between any two nodes on the network. The protocol is the conversation; the routing table is the result.\n\nTwo broad families exist: **static**, where an administrator writes the route, and **dynamic**, where routers build the table at runtime from network conditions.\n\n> Routing decides *where* a packet goes. A routing protocol is how routers agree on that answer.",
+                    terms: ['routing', 'routing protocol', 'routing table', 'static', 'dynamic'],
+                    test: ['Define routing and routing protocol separately.', 'Name the two families of routing and one trait of each.']
+                }),
+                N({
+                    title: 'Static routing', classId: 'c4', tags: ['static-routing', 'routing'],
+                    summary: 'An administrator manually adds routes to the table. Predictable and cheap, suited to small networks whose design will not change.',
+                    body: "Static routing is where network administrators **manually add routes to the routing table**, and can hand-pick the path taken.\n\n### Where it fits\n- Networks whose design or parameters are expected to stay the same\n- Small networks with few routers\n- Fixed architectures and stub links where a dynamic protocol would be overhead\n\n### Trade-offs\nNo protocol chatter and no CPU cost, but also **no automatic failover** — if a static route dies, nothing replaces it until a human intervenes. It does not scale past a handful of routers.\n\n> Static is fine until the topology changes without warning.",
+                    terms: ['static routing', 'manual route', 'failover'],
+                    test: ['Give two situations where static routing is appropriate.', 'What happens when a static route fails?']
+                }),
+                N({
+                    title: 'Dynamic routing', classId: 'c4', priority: 'high', tags: ['dynamic-routing', 'routing'],
+                    summary: 'Routers build and update the routing table at runtime from live network conditions, rerouting automatically when a path drops. Suited to large networks.',
+                    body: "In dynamic routing, routing tables are **created and updated by routers at runtime**, based on existing network conditions.\n\nWhen a route goes down, routers make **automatic adjustments** to establish another path to the destination. That is the whole point: convergence without a human.\n\n- Suitable for **large networks**\n- Creates **more possible routes**, giving redundancy\n- Costs CPU, bandwidth and configuration care\n\nDynamic protocols also open an attack surface — an unauthenticated neighbour relationship lets an attacker inject routes.\n\n> Redundancy is the benefit and the risk: anyone who can speak the protocol can influence the path.",
+                    terms: ['dynamic routing', 'convergence', 'redundancy'],
+                    test: ['How does dynamic routing handle a failed route?', 'Why is a dynamic protocol a security consideration?']
+                }),
+                N({
+                    title: 'VLAN purpose and benefits', classId: 'c4', priority: 'exam-critical', tags: ['vlan', 'segmentation', 'security'],
+                    summary: 'A VLAN logically segments one physical network into isolated virtual networks — better security, less broadcast traffic, no new hardware.',
+                    body: "A VLAN (**Virtual Local Area Network**) logically segments a single physical network into **multiple isolated virtual networks**. Security improves, broadcast traffic drops, and administration gets simpler without buying a switch per department.\n\n### Stated benefits\n- **Enhanced security** — sensitive data such as HR or Finance files is isolated from guest traffic, restricting unauthorised access\n- **Improved performance** — limits broadcast domain size, cutting congestion\n- **Cost efficiency** — no separate switches or cabling per department\n- **Simplified management** — groups devices logically (IoT, VoIP, PCs) rather than by physical location\n\n> A VLAN is a boundary you draw in software. Isolation only holds if the inter-VLAN path is actually filtered.",
+                    terms: ['VLAN', 'broadcast domain', 'segmentation', 'isolation'],
+                    test: ['Define a VLAN without using the word "physical".', 'Name the four stated benefits and the catch behind the security one.']
+                }),
+                N({
+                    title: 'VLAN trunking and 802.1Q', classId: 'c4', priority: 'high', tags: ['vlan', 'trunking', '802.1q'],
+                    summary: 'A trunk carries multiple VLANs over one link by tagging frames with a VLAN ID. 802.1Q is the standard, and the native VLAN travels untagged.',
+                    body: "An **access port** belongs to one VLAN and sends untagged frames. A **trunk port** carries many VLANs between switches by adding a tag.\n\n**802.1Q** inserts a 4-byte tag into the Ethernet frame, holding a 12-bit VLAN ID (usable range 1–4094). The receiving switch reads the tag and forwards the frame only into that VLAN.\n\n### Consequences worth knowing\n- The **native VLAN** is untagged — a mismatch between two ends merges two VLANs silently\n- VLAN hopping abuses trunk negotiation or double tagging\n- Disable auto-negotiation (DTP) on user-facing ports and set the port explicitly\n\n```\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20,30\nswitchport trunk native vlan 999\n```\n\n> An unmanaged trunk is a bridge between every VLAN on the box.",
+                    terms: ['trunk port', 'access port', '802.1Q', 'native VLAN', 'VLAN hopping'],
+                    test: ['What is the difference between an access and a trunk port?', 'Why is a native VLAN mismatch dangerous?'],
+                    commands: ['switchport mode trunk', 'switchport trunk allowed vlan 10,20,30']
+                }),
+                N({
+                    title: 'VTP and its three modes', classId: 'c4', priority: 'exam-critical', tags: ['vtp', 'vlan', 'switching'],
+                    summary: 'VTP propagates VLAN changes across switches from a server to clients. Modes are server, client and transparent — and a higher revision number overwrites.',
+                    body: "Configuring VLANs switch by switch is workable on a small network. On a large one it is not, so **VTP** lets you define VLANs once on a server and have clients synchronise.\n\n### Modes\n- **Server** — default on Cisco switches. Create, modify and delete VLANs; changes are advertised domain-wide.\n- **Client** — receives and applies updates. Cannot create, change or delete VLANs locally.\n- **Transparent** — does not participate in the domain but still forwards advertisements over trunk ports. Local VLAN edits stay local.\n\n### The classic outage\nEvery server carries a **revision number**. A switch with a higher revision and an older database will overwrite the live domain — deleting VLANs across the estate. Always reset the revision on a reused switch.\n\n> VTP propagates changes, including wrong ones, at line rate.",
+                    terms: ['VTP', 'server mode', 'client mode', 'transparent mode', 'revision number'],
+                    test: ['List the three VTP modes and what each may change.', 'How does a stale switch wipe a live VTP domain?'],
+                    commands: ['vtp mode transparent', 'vtp domain BIA', 'show vtp status']
+                }),
+                N({
+                    title: 'NAT: purpose and operation', classId: 'c4', priority: 'exam-critical', tags: ['nat', 'addressing', 'ipv4'],
+                    summary: 'NAT lets one unique public address represent an entire group of computers, translating internal addresses to globally unique ones before forwarding.',
+                    body: "**Network Address Translation** is a process that lets **one unique IP address represent an entire group of computers**.\n\nIts main purpose is to **conserve public IPv4 addresses**, for security and economic reasons alike. Private, unregistered addresses reach the internet because the border device rewrites the source to its own public address before forwarding, and reverses it on the way back.\n\n### Two stated security effects\n- The internal network is **hidden** — only one address is visible outside\n- Organisations avoid buying a public address per machine\n\nNAT is not a firewall, but the address hiding is a genuine side benefit.\n\n> NAT delays IPv4 exhaustion; it does not solve it. That is what IPv6 is for.",
+                    terms: ['NAT', 'public IP', 'private IP', 'address translation', 'conservation'],
+                    test: ['State the main purpose of NAT.', 'Why is NAT not a substitute for a firewall?']
+                }),
+                N({
+                    title: 'VPN fundamentals and SSL/TLS VPNs', classId: 'c4', priority: 'high', tags: ['vpn', 'ssl', 'tls', 'remote-access'],
+                    summary: 'A VPN is an encrypted tunnel over an untrusted medium. SSL VPNs deliver it through TLS — as a clientless portal or a full tunnel — with very different access.',
+                    body: "A **VPN** is a secure connection over the internet that **encrypts data** so transmission between devices and networks is safe. It works over an untrusted medium.\n\nAn **SSL VPN** provides remote access to internal resources using TLS. The terms SSL VPN and TLS VPN are used interchangeably; TLS is the direct successor of SSL, and modern implementations use TLS regardless of the name.\n\n### Two deployment types\n- **Portal VPN (clientless)** — access through a browser portal linking to specific resources. Fast to deploy, no client, but browser-accessible resources only.\n- **Tunnel VPN** — a lightweight client or plugin builds a **full encrypted tunnel**: whole-network access and all traffic encrypted, at the cost of a harder setup and more bandwidth.\n\nAccess policies should follow **least privilege** — publish the resources a role needs, not the whole network.\n\n> Clientless is convenience. Tunnel is coverage. Pick per user group, not per fashion.",
+                    terms: ['VPN', 'SSL VPN', 'TLS', 'portal VPN', 'tunnel VPN', 'least privilege'],
+                    test: ['Contrast a portal VPN and a tunnel VPN on access and setup.', 'Why does least privilege matter more on a portal VPN?']
+                }),
+                N({
+                    title: 'Why SSL VPNs matter — the threat model', classId: 'c4', tags: ['vpn', 'mitm', 'remote-work', 'threats'],
+                    summary: 'Remote work puts staff on hostile networks. SSL VPNs close MitM interception, public-WiFi attacks and weak authentication before they reach internal systems.',
+                    body: "Remote work and cloud adoption mean employees must reach internal networks **without exposing sensitive systems**. Off-site access opens specific threats:\n\n- **Man-in-the-Middle** attacks intercepting data over public networks\n- **Insecure public Wi-Fi** enabling MitM, traffic spoofing, DNS spoofing and **evil twin** access points\n- Attackers **exploiting weak authentication** for unauthorised access\n\nThe consequence is not only a breach — it is non-compliance and reputational damage.\n\n### Countermeasures in the product\nStrong encryption in transit, MFA and biometrics, and per-resource access policies. Note the pattern: every control targets the *transport* or the *identity*, never the user's judgement.\n\n> Evil twin is the one to remember: the network looks right, so only encryption saves you.",
+                    terms: ['MitM', 'evil twin', 'DNS spoofing', 'MFA', 'compliance'],
+                    test: ['Name three attacks an SSL VPN mitigates.', 'Which control addresses a weak password, and which addresses interception?']
+                }),
+                N({
+                    title: 'Router security hardening', classId: 'c4', priority: 'exam-critical', tags: ['router-security', 'hardening', 'wifi'],
+                    summary: 'Change default credentials, use WPA3, patch firmware, kill remote management, isolate guests, enable the firewall, disable WPS.',
+                    body: "Router security is the set of protective measures taken **inside the router** to safeguard network and data integrity from unauthorised access, theft or damage. The goal is privacy, confidentiality and reliability.\n\n### Configuration page\nConnect to the Wi-Fi, browse to the gateway (commonly `192.168.1.1`), then log in with default credentials or those from the provider.\n\n### Hardening steps\n1. **Change default admin credentials** — defaults are published\n2. **Use the strongest encryption** — WPA3, WPA2 at minimum\n3. **Update firmware** — patches close known vulnerabilities\n4. **Disable remote management** — no admin plane from the internet\n5. **Enable a guest network** — isolates guests and weak devices\n6. **Enable the firewall** — extra layer at the perimeter\n7. **Turn off WPS** — PIN brute force and design flaws\n\n> Six of seven of these cost nothing and take under a minute each. Do them in the order above.",
+                    terms: ['router security', 'WPA3', 'firmware', 'remote management', 'WPS'],
+                    test: ['Why disable remote management?', 'What replaces WPS for onboarding, and why?'],
+                    commands: ['# default gateway', '192.168.1.1']
+                }),
+                N({
+                    title: 'MAC address filtering', classId: 'c4', tags: ['mac-filtering', 'wireless', 'access-control'],
+                    summary: 'The router allows or denies a device by its MAC address. A useful layer, trivially spoofed, and best paired with real authentication.',
+                    body: "MAC address filtering prevents traffic from specific machines by matching the **MAC address** of a device against a rule set. Traffic from a designated address is allowed or blocked accordingly.\n\n### Enabling it\n1. Log in to the router configuration page\n2. Find MAC filtering / MAC binding under wireless security (naming varies by brand)\n3. Add a new MAC, enter the address and a device name\n4. Choose **allow** or **deny** for that device\n\n### Limits\n- MAC addresses are **broadcast in the clear** and spoofed in seconds\n- Allow-lists mean manual work for every new device\n- No protection against an attacker who has observed a permitted address\n\n> Treat it as a speed bump that raises effort, not as authentication.",
+                    terms: ['MAC address filtering', 'allow list', 'deny list', 'spoofing'],
+                    test: ['Walk through enabling MAC filtering.', 'Why does filtering fail against a determined attacker?']
+                }),
+                N({
+                    title: 'Firewalls: role and definition', classId: 'c5', priority: 'exam-critical', tags: ['firewall', 'perimeter', 'traffic-control'],
+                    summary: 'A firewall monitors and controls traffic against predefined rules, standing between a trusted internal network and untrusted externals.',
+                    body: "A firewall is a network security device that **monitors and controls incoming and outgoing traffic** based on predetermined security rules. It establishes a barrier between a trusted internal network and untrusted external networks such as the internet.\n\n### What it actually does\n- Shields hosts from malicious or unnecessary traffic\n- Stops malicious software reaching the network from the internet\n- Inspects packets passing the gateway and checks them against the rule set\n- Sits as a critical layer protecting end-user devices from viruses, worms and intruders\n\nFirewalls can be **hardware, software, or both**.\n\n> A firewall enforces a policy. If the rule set is stale, it enforces the wrong thing very efficiently.",
+                    terms: ['firewall', 'rule set', 'perimeter', 'packet inspection', 'trust boundary'],
+                    test: ['Define a firewall in one sentence.', 'What is the difference between hardware and software firewalls in placement, not purpose?']
+                }),
+                N({
+                    title: 'Uses of firewalls', classId: 'c5', tags: ['firewall', 'access-control', 'monitoring'],
+                    summary: 'Traffic filtering, access control, threat prevention, logging and segmentation — the five jobs a rule set is actually for.',
+                    body: "- **Traffic filtering** — blocks malicious traffic, permits legitimate communication\n- **Access control** — restricts unauthorised access to internal resources\n- **Threat prevention** — stops DoS, phishing and malware infiltration\n- **Logging and monitoring** — records traffic patterns for forensic analysis\n- **Network segmentation** — creates isolated zones that limit lateral movement\n\nThe last one is the most under-rated. Segmentation converts a single breach into a contained one, because the attacker inherits the firewall's restrictions rather than the flat network's freedom.\n\n> Lateral movement is the metric that decides breach cost. Segmentation is how you cap it.",
+                    terms: ['traffic filtering', 'access control', 'segmentation', 'lateral movement', 'forensics'],
+                    test: ['Which use limits the blast radius of a breach?', 'Why does logging matter after an incident, not during?']
+                }),
+                N({
+                    title: 'Firewall types', classId: 'c5', priority: 'high', tags: ['firewall', 'ngfw', 'waf', 'types'],
+                    summary: 'Packet filtering, stateful inspection, proxy, WAF and NGFW — each inspects at a different depth, and each has a different failure mode.',
+                    body: "### The five categories\n- **Packet filtering (stateless)** — filters on IP, port and protocol. Fast, blind to context.\n- **Stateful inspection** — tracks active connections and decides on context. Understands that a reply belongs to an outbound request.\n- **Proxy** — terminates and re-originates traffic as an intermediary between client and server.\n- **WAF (Web Application Firewall)** — protects web apps from SQL injection, XSS and similar Layer 7 attacks.\n- **NGFW (Next-Generation Firewall)** — traditional filtering plus intrusion prevention and application awareness.\n\nDepth costs performance. A WAF is not a substitute for a stateful firewall, and an NGFW is not a substitute for a WAF — they sit at different layers and catch different things.\n\n> Layer 3 filtering will never see a SQL injection. Layer 7 inspection will.",
+                    terms: ['packet filtering', 'stateful inspection', 'proxy', 'WAF', 'NGFW', 'layer 7'],
+                    test: ['Which type would stop an SQL injection, and why not a packet filter?', 'What does stateful inspection track that stateless cannot?']
+                }),
+                N({
+                    title: 'Host-based vs network-based firewalls', classId: 'c5', tags: ['firewall', 'host-based', 'network-based'],
+                    summary: 'Host firewalls protect each node because a network firewall cannot police inside a trusted segment. Network firewalls filter at the perimeter.',
+                    body: "### Host-based\nInstalled on each node, controlling every incoming and outgoing packet on that host. They are needed precisely because **network firewalls cannot provide protection inside a trusted network** — east-west traffic never crosses them. Each host is protected from attack and unauthorised access individually.\n\n### Network-based\nOperate at the network level, filtering all traffic crossing the network boundary according to rules defined on the device. They protect the internal network as a whole.\n\n### The distinction that matters\nA network firewall guards the **perimeter**. A host firewall guards the **node**. Compromise one laptop and only the host firewall limits what it can reach next.\n\n> Defence in depth means both. Perimeter-only is a single door with no internal walls.",
+                    terms: ['host-based firewall', 'network-based firewall', 'east-west traffic', 'defence in depth'],
+                    test: ['Why can a network firewall not replace a host firewall?', 'Which one contains lateral movement after a compromise?']
+                }),
+                N({
+                    title: 'Firewall monitoring', classId: 'c5', priority: 'high', tags: ['firewall', 'monitoring', 'logging', 'compliance'],
+                    summary: 'Continuous tracking of traffic, security events and configuration changes — for availability, detection and audit trail.',
+                    body: "Firewall monitoring is the **continuous tracking and analysis** of traffic, security events and system performance. It detects anomalies, prevents unauthorised access and produces audit trails for compliance.\n\n### Four monitored aspects\n- **Traffic and performance** — bandwidth, active sessions, routing, so the device stays available and unsaturated\n- **Security events** — log data for malicious activity, port scans and policy violations, with real-time alerts\n- **Policy and configuration changes** — auditing rule edits for integrity and to catch newly introduced holes\n- **VPN monitoring** — IPsec tunnel state, active SSL users, site-to-site health\n\nThe configuration-change channel is the one most often skipped, and the one that catches an insider quietly adding an `any/any` rule.\n\n> A firewall nobody reads is a very expensive log generator.",
+                    terms: ['firewall monitoring', 'baseline', 'policy drift', 'audit trail', 'IPsec'],
+                    test: ['Name the four monitored aspects.', 'Why is rule-change auditing a security control rather than housekeeping?']
+                }),
+                N({
+                    title: 'Firewall protocols and inspection layers', classId: 'c5', tags: ['firewall', 'tcp', 'udp', 'icmp', 'ipsec', 'dpi'],
+                    summary: 'Firewalls act on transport and application layer detail — ports for stateful tracking, payload inspection for application protocols, ICMP and IPsec for diagnostics and tunnels.',
+                    body: "Firewall protocols are the standardised rules firewalls use to inspect, filter and manage traffic, spanning **Layers 4 and 7** so access can be restricted by address, port and application data.\n\n- **Transport layer** — TCP and UDP evaluated on source and destination ports (80 for HTTP, 443 for HTTPS). This is what lets a stateful firewall track and validate live sessions.\n- **Application layer** — NGFWs inspect the payload to identify HTTP/HTTPS, FTP, SMTP, DNS and SSH, enabling **deep packet inspection** to block malicious requests.\n- **ICMP** — diagnostics and error reporting. Frequently filtered to blunt reconnaissance and DoS.\n- **IPsec** — authenticates and encrypts every packet in a stream, commonly for VPNs.\n\n> Blocking ICMP stops ping sweeps but also breaks path-MTU discovery. Filter selectively, do not blanket-drop.",
+                    terms: ['transport layer', 'application layer', 'DPI', 'ICMP', 'IPsec', 'port filtering'],
+                    test: ['Why do stateful firewalls need port visibility?', 'What breaks if you drop all ICMP?']
+                }),
+                N({
+                    title: 'IDS vs IPS', classId: 'c5', priority: 'exam-critical', tags: ['ids', 'ips', 'detection'],
+                    summary: 'An IDS detects and alerts. An IPS detects and acts — blocking or dropping. Same visibility, opposite response.',
+                    body: "An **Intrusion Detection System** is a technology designed to **detect** vulnerability exploits against a target application or computer.\n\nAn **Intrusion Prevention System** monitors for malicious activity and **takes action** — reporting, blocking or dropping it.\n\n### What both do\nMonitor networks, detect incidents, log them, and report to administrators. They surface security-policy gaps and discourage policy violations. Both are valuable during **reconnaissance**, before an attacker gets to exploitation.\n\n### The decision\n- Inline (IPS) can break traffic — false positives cost availability\n- Passive (IDS) never breaks traffic — false positives cost nothing but are easy to ignore\n\n> Deploy IPS where you can tune it. Deploy IDS where you cannot afford an outage.",
+                    terms: ['IDS', 'IPS', 'inline', 'passive', 'false positive'],
+                    test: ['State the difference between IDS and IPS in one sentence.', 'Why is an inline IPS riskier than a passive IDS?']
+                }),
+                N({
+                    title: 'Signature vs anomaly detection', classId: 'c5', priority: 'high', tags: ['detection', 'signature', 'anomaly'],
+                    summary: 'Signature detection matches known patterns and misses novel attacks. Anomaly detection models normal behaviour and catches the unknown, at the cost of noise.',
+                    body: "### Signature-based\nAlerts when traffic matches a **predefined signature** associated with an attack or malicious behaviour. Precise and cheap to run, but blind to anything without a signature — including every new attack.\n\n### Anomaly-based\nThe material states this is **more effective**, because it monitors patterns of behaviour that are malicious or suspicious rather than known strings. That lets it detect **new threat types**, which signature systems handle badly.\n\nThe trade is noise. Anomaly detection needs a clean baseline and tuning, or it buries the analyst in deviations that are merely unusual.\n\n> Signatures catch yesterday. Anomalies might catch today. Neither catches tomorrow without a human.",
+                    terms: ['signature detection', 'anomaly detection', 'baseline', 'zero-day'],
+                    test: ['Why is signature detection blind to novel attacks?', 'What is the cost of anomaly detection?']
+                }),
+                N({
+                    title: 'NIDS, HIDS, NIPS, HIPS and tooling', classId: 'c5', tags: ['nids', 'hids', 'nips', 'hips', 'snort'],
+                    summary: 'Host sensors see file and process detail; network sensors see breadth. Detection variants alert, prevention variants block. Open tools include Snort, Zeek, OSSEC, Suricata, Security Onion.',
+                    body: "### Host-based (HIDS / HIPS)\nInstalled on individual computers or servers, monitoring file changes, running processes and system logs. Catches what never appears in network traffic, but is limited to that host and resource-hungry.\n\n### Network-based (NIDS / NIPS)\nPositioned at strategic points to inspect all traffic through them. Broad view, effective against network-wide attacks, but blind to a host's internals.\n\n| | HIDS/HIPS | NIDS/NIPS |\n| --- | --- | --- |\n| Placement | On the host | On the network |\n| Sees | Files, processes, logs | Packets |\n| Scope | One host | Whole segment |\n| Blind to | Network-wide | Host internals |\n\n### Detection vs prevention\nThe D variants **alert**. The P variants **block or drop**.\n\n### Open-source tools\nSnort · Zeek · OSSEC · Suricata · Security Onion\n\n> Sensors complement each other. A NIDS that never sees disk activity and a HIDS that never sees the wire are both half-blind.",
+                    terms: ['NIDS', 'HIDS', 'NIPS', 'HIPS', 'Snort', 'Zeek', 'OSSEC', 'Suricata'],
+                    test: ['Map each of the four sensor types to its placement and blind spot.', 'Why deploy host and network sensors together?']
+                }),
+                N({
+                    title: 'Network packet analysis', classId: 'c5', priority: 'high', tags: ['packet-analysis', 'sniffing', 'troubleshooting'],
+                    summary: 'Intercepting live traffic to understand network activity. Three steps: collect, convert, analyse.',
+                    body: "Network packet analysis, also called **packet sniffing**, intercepts and captures real-time data moving across Ethernet or Wi-Fi. The purpose is to understand the network's activity.\n\nTraffic analysis surfaces unusual or suspicious activity for security teams, and also serves performance troubleshooting for packet loss and latency.\n\n### The three steps every analyser follows\n1. **Collect** — choose an interface and acquire raw data from the network\n2. **Convert** — raise the readability of the collected binary data\n3. **Analyse** — resolve the data into protocol and configuration detail\n\nCapture scope decides usefulness. A switch only floods frames the port has not learned, so full visibility needs a **SPAN/mirror port** or a tap — otherwise you capture a fraction and draw the wrong conclusion.\n\n> Capturing on a normal switch port shows you the broadcast domain, not the network.",
+                    terms: ['packet sniffing', 'pcap', 'SPAN port', 'latency', 'promiscuous mode'],
+                    test: ['List the three steps in order.', 'Why is a mirror port needed for complete capture?']
+                }),
+                N({
+                    title: 'Wireshark: capture workflow and pentest use', classId: 'c5', tags: ['wireshark', 'packet-capture', 'reconnaissance'],
+                    summary: 'Install with Npcap, select the interface, capture, stop with the red button, then filter. In pentests it serves reconnaissance, traffic analysis and DoS detection.',
+                    body: "**Wireshark** is the most used open-source packet capture tool.\n\n### Setup\n1. Download and run the installer, choosing all components\n2. Accept the **Npcap** prompt and install it; repeat for **USPcap**\n3. Finish, then launch Wireshark\n\n### Capture\nRight-click the interface and start capture. Packets from the router and cloud appear, including ARP, TCP and UDP. Press the **red stop button** to end capture.\n\n### In penetration testing\n- **Reconnaissance** — identify ports, devices and services from traffic type and volume\n- **Traffic analysis** — scan for suspicious payloads and anomalies\n- **DoS detection** — spot an attack and mitigate by blocking the source\n\n### Advantage over alternatives\nLive capture and deep per-packet header and content detail, with display filters to narrow to what matters.\n\n```\ntcp.port == 443 && ip.addr == 10.0.0.5\ndns.qry.name contains \"example\"\n```\n\n> Capture wide, filter narrow. Reading an unfiltered capture is reading a novel in random order.",
+                    terms: ['Wireshark', 'Npcap', 'display filter', 'reconnaissance', 'DoS'],
+                    test: ['Give the capture workflow end to end.', 'Name the three pentest uses and one display filter you would use.'],
+                    commands: ['tcp.port == 443 && ip.addr == 10.0.0.5', 'dns.qry.name contains "example"']
+                })
+            ]
+        };
+
+        let S = JSON.parse(localStorage.getItem('bia_notes_v1') || 'null') || SEED;
+        S.filters = {view: 'all', classId: null, tag: null, status: null, q: ''};
+        let editing = null;
+        const save = () => localStorage.setItem('bia_notes_v1', JSON.stringify({theme: S.theme, classes: S.classes, notes: S.notes}));
+
+        function inline(s) {return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');}
+        function md(src) {
+            const lines = String(src || '').split('\n'); let out = '', list = null, pre = false, buf = [];
+            const fl = () => {if (list) {out += `</${list}>`; list = null;} };
+            for (const raw of lines) {
+                if (raw.trim().startsWith('```')) {if (pre) {out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; buf = []; pre = false;} else {fl(); pre = true;} continue;}
+                if (pre) {buf.push(raw); continue;}
+                if (/^\s*\|/.test(raw) && raw.includes('|')) {
+                    fl(); const c = raw.trim().replace(/^\||\|$/g, '').split('|');
+                    if (c.every(x => /^[\s:-]+$/.test(x))) continue;
+                    if (!out.endsWith('</table>')) out += '<table><tbody>';
+                    out += '<tr>' + c.map(x => `<td>${inline(x.trim())}</td>`).join('') + '</tr>'; continue;
+                }
+                if (out.endsWith('</tr>')) out += '</tbody></table>';
+                const l = raw;
+                if (/^####\s/.test(l)) {fl(); out += `<h5>${inline(l.slice(5))}</h5>`;}
+                else if (/^###\s/.test(l)) {fl(); out += `<h4>${inline(l.slice(4))}</h4>`;}
+                else if (/^>\s?/.test(l)) {fl(); out += `<blockquote>${inline(l.replace(/^>\s?/, ''))}</blockquote>`;}
+                else if (/^\s*[-*]\s/.test(l)) {if (list !== 'ul') {fl(); out += '<ul>'; list = 'ul';} out += `<li>${inline(l.replace(/^\s*[-*]\s/, ''))}</li>`;}
+                else if (/^\s*\d+\.\s/.test(l)) {if (list !== 'ol') {fl(); out += '<ol>'; list = 'ol';} out += `<li>${inline(l.replace(/^\s*\d+\.\s/, ''))}</li>`;}
+                else if (l.trim() === '') {fl();}
+                else {fl(); out += `<p>${inline(l)}</p>`;}
+            }
+            if (pre) out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`;
+            fl(); if (out.includes('<table><tbody>') && !out.includes('</table>')) out += '</tbody></table>';
+            return out;
+        }
+
+        function visible() {
+            const f = S.filters, q = f.q.trim().toLowerCase();
+            return S.notes.filter(n => {
+                if (f.view === 'starred' && !n.starred) return false;
+                if (f.view === 'critical' && n.priority !== 'exam-critical') return false;
+                if (f.view === 'revision' && n.status !== 'needs-revision') return false;
+                if (f.classId && n.classId !== f.classId) return false;
+                if (f.tag && !n.tags.includes(f.tag)) return false;
+                if (f.status && n.status !== f.status) return false;
+                if (q) {
+                    const h = [n.title, n.summary, n.body, (n.terms || []).join(' '), (n.tags || []).join(' ')].join(' ').toLowerCase();
+                    if (!h.includes(q)) return false;
+                }
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
+        function renderSide() {
+            const c = fn => S.notes.filter(fn).length, f = S.filters;
+            const tags = [...new Set(S.notes.flatMap(n => n.tags))].sort();
+            const nv = (k, l, i, n) => `<button class="nv ${f.view === k ? 'on' : ''}" data-view="${k}">${svg(i)}<span class="t">${l}</span><span class="c mn">${n}</span></button>`;
+            $('#sidebar').innerHTML = `
+  <section><div class="lbl">Views</div>
+    ${nv('all', 'All notes', I.layers, S.notes.length)}
+    ${nv('starred', 'Starred', I.star, c(n => n.starred))}
+    ${nv('critical', 'Exam-critical', I.star, c(n => n.priority === 'exam-critical'))}
+    ${nv('revision', 'Needs revision', I.flag, c(n => n.status === 'needs-revision'))}
+  </section>
+  <section><div class="lbl">Classes <button class="btn sm gh" id="addClass">${svg(I.plus)}</button></div>
+    ${S.classes.map(x => `<div class="row"><button class="nv ${f.classId === x.id ? 'on' : ''}" data-class="${x.id}" title="${esc(x.name)}">${svg(I.folder)}<span class="t">${esc(x.name)}</span><span class="c mn">${c(n => n.classId === x.id)}</span></button>
+      <button class="btn sm gh" data-ren="${x.id}" title="Rename">${svg(I.pencil)}</button>
+      <button class="btn sm gh dn" data-delc="${x.id}" title="Delete">${svg(I.trash)}</button></div>`).join('')}
+  </section>
+  <section><div class="lbl">Tags</div><div class="tags">
+    ${tags.map(t => `<button class="tg ${f.tag === t ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+  </div></section>
+  <section><div class="lbl">Status</div>
+    <button class="nv ${!f.status ? 'on' : ''}" data-status="">All<span class="c mn">${S.notes.length}</span></button>
+    ${CYCLE.map(s => `<button class="nv ${f.status === s ? 'on' : ''}" data-status="${s}">${SL[s]}<span class="c mn">${c(n => n.status === s)}</span></button>`).join('')}
+  </section>
+  <div class="sf mn">${(new Blob([JSON.stringify(S.notes)]).size / 1024).toFixed(1)} KB · ${S.notes.length} notes · ${S.classes.length} classes</div>`;
+        }
+
+        function renderList() {
+            const it = visible(), f = S.filters;
+            const T = {all: 'All notes', starred: 'Starred', critical: 'Exam-critical', revision: 'Needs revision'};
+            $('#viewTitle').firstChild.textContent = (f.classId ? S.classes.find(x => x.id === f.classId)?.name : f.tag ? '#' + f.tag : f.status ? SL[f.status] : T[f.view]);
+            $('#viewCount').textContent = it.length;
+            if (!it.length) {$('#list').innerHTML = `<div class="empty"><h3>Nothing here</h3><p>Create a note or clear the filters.</p><button class="btn prim" id="emptyNew">${svg(I.plus)}New note</button></div>`; return;}
+            $('#list').innerHTML = it.map(n => {
+                const cn = S.classes.find(x => x.id === n.classId)?.name || 'Unsorted';
+                return `<article class="card">
+    <div class="ct"><h3>${esc(n.title)}</h3>${n.priority !== 'none' ? `<span class="pr ${n.priority}">${n.priority === 'exam-critical' ? '★ exam-critical' : '▲ high'}</span>` : ''}</div>
+    <div class="meta"><span class="cl">${esc(cn)}</span><span>·</span><span class="mn">${esc(n.date)}</span><span>·</span>
+      <span class="st ${SC[n.status]}">${SL[n.status]}</span><span>·</span>
+      <span>${n.tags.map(t => `<button class="tgl" data-tag="${esc(t)}">#${esc(t)}</button>`).join(' ')}</span></div>
+    ${n.summary ? `<p class="sum">${esc(n.summary)}</p>` : ''}
+    ${n.body ? `<div class="bd">${md(n.body)}</div>` : ''}
+    ${n.terms?.length ? `<div class="sub"><div class="sl">Key terms</div><div class="chips">${n.terms.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
+    ${n.test?.length ? `<div class="sub"><div class="sl">Self-test</div><ol>${n.test.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+    ${n.commands?.length ? `<div class="sub"><div class="sl">Commands / lab <button class="btn sm gh no-print" data-copy="${esc(n.commands.join('\n'))}">${svg(I.copy)}Copy</button></div><pre><code>${esc(n.commands.join('\n'))}</code></pre></div>` : ''}
+    <div class="acts no-print">
+      <button class="btn sm" data-edit="${n.id}">${svg(I.pencil)}Edit</button>
+      <button class="btn sm" data-star="${n.id}">${svg(I.star)}${n.starred ? 'Unstar' : 'Star'}</button>
+      <button class="btn sm" data-next="${n.id}">${svg(I.next)}Status</button>
+      <button class="btn sm" data-dup="${n.id}">${svg(I.copy)}Duplicate</button>
+      <button class="btn sm dn" data-del="${n.id}">${svg(I.trash)}</button>
+    </div></article>`;
+            }).join('');
+        }
+        const render = () => {renderSide(); renderList();};
+
+        function openEd(id) {
+            editing = id || null; const n = id ? S.notes.find(x => x.id === id) : null;
+            $('#mTitle').textContent = n ? 'Edit note' : 'New note';
+            $('#fClass').innerHTML = S.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+            $('#fTitle').value = n?.title || ''; $('#fClass').value = n?.classId || S.filters.classId || S.classes[0].id;
+            $('#fStatus').value = n?.status || 'not-started'; $('#fPrio').value = n?.priority || 'none';
+            $('#fTags').value = (n?.tags || []).join(', '); $('#fSummary').value = n?.summary || ''; $('#fBody').value = n?.body || '';
+            $('#fTerms').value = (n?.terms || []).join('\n'); $('#fTest').value = (n?.test || []).join('\n'); $('#fCmd').value = (n?.commands || []).join('\n');
+            $('#scrim').hidden = false; $('#fTitle').focus();
+        }
+        const closeEd = () => {$('#scrim').hidden = true; editing = null;};
+        function saveNote() {
+            const t = $('#fTitle').value.trim(); if (!t) {$('#fTitle').focus(); return;}
+            const d = {
+                title: t, classId: $('#fClass').value, status: $('#fStatus').value, priority: $('#fPrio').value,
+                tags: $('#fTags').value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean),
+                summary: $('#fSummary').value.trim(), body: $('#fBody').value,
+                terms: $('#fTerms').value.split('\n').map(s => s.trim()).filter(Boolean),
+                test: $('#fTest').value.split('\n').map(s => s.trim()).filter(Boolean),
+                commands: $('#fCmd').value.split('\n').map(s => s.trim()).filter(Boolean)
+            };
+            if (editing) Object.assign(S.notes.find(x => x.id === editing), d);
+            else S.notes.push({id: uid(), date: today(), starred: false, ...d});
+            save(); closeEd(); render();
+        }
+
+        const dl = (n, t, ty = 'application/json') => {const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], {type: ty})); a.download = n; a.click(); URL.revokeObjectURL(a.href);};
+        function expJson() {dl(`bia-notes-${today()}.json`, JSON.stringify({version: 1, exported: new Date().toISOString(), classes: S.classes, notes: S.notes}, null, 2));}
+        function expMd() {
+            const t = visible().map(n => {
+                const c = S.classes.find(x => x.id === n.classId)?.name || 'Unsorted';
+                return [`# ${n.title}`, `*${c} · ${n.date} · ${SL[n.status]}*`, n.tags.map(x => `#${x}`).join(' '), '', n.summary, '', n.body,
+                n.terms?.length ? `**Key terms:** ${n.terms.join(', ')}` : '',
+                n.test?.length ? `**Self-test**\n${n.test.map((q, i) => `${i + 1}. ${q}`).join('\n')}` : '',
+                n.commands?.length ? '```\n' + n.commands.join('\n') + '\n```' : ''].filter(Boolean).join('\n');
+            }).join('\n\n---\n\n');
+            dl(`bia-notes-${today()}.md`, t, 'text/markdown');
+        }
+        function impJson(f) {
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    const d = JSON.parse(r.result), notes = Array.isArray(d) ? d : d.notes; if (!Array.isArray(notes)) throw 0;
+                    const map = {};
+                    (d.classes || []).forEach(c => {const e = S.classes.find(x => x.name === c.name); if (e) map[c.id] = e.id; else {const id = uid(); S.classes.push({id, name: c.name}); map[c.id] = id;} });
+                    let a = 0;
+                    notes.forEach(n => {
+                        if (S.notes.some(x => x.id === n.id)) return;
+                        S.notes.push({...n, id: n.id || uid(), classId: map[n.classId] || S.classes[0].id, tags: n.tags || [], terms: n.terms || [], test: n.test || [], commands: n.commands || []}); a++;
+                    });
+                    save(); render(); alert(`Imported ${a} note(s).`);
+                } catch {alert('Not a valid backup file.');}
+            };
+            r.readAsText(f);
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.closest('#emptyNew')) return openEd();
+            if (e.target.closest('#addClass')) {const v = prompt('New class name'); if (v?.trim()) {S.classes.push({id: uid(), name: v.trim()}); save(); render();} return;}
+            const t = e.target.closest('[data-view],[data-class],[data-tag],[data-status],[data-edit],[data-star],[data-next],[data-dup],[data-del],[data-copy],[data-ren],[data-delc]');
+            if (!t) return; const f = S.filters;
+            if (t.dataset.view) {f.view = t.dataset.view; f.classId = f.tag = f.status = null;}
+            else if (t.dataset.class) {f.classId = f.classId === t.dataset.class ? null : t.dataset.class; f.view = 'all';}
+            else if (t.dataset.tag) {f.tag = f.tag === t.dataset.tag ? null : t.dataset.tag; f.view = 'all';}
+            else if (t.dataset.status !== undefined && t.classList.contains('nv')) {f.status = t.dataset.status || null; f.view = 'all';}
+            else if (t.dataset.edit) return openEd(t.dataset.edit);
+            else if (t.dataset.star) {const n = S.notes.find(x => x.id === t.dataset.star); n.starred = !n.starred; save(); return render();}
+            else if (t.dataset.next) {const n = S.notes.find(x => x.id === t.dataset.next); n.status = CYCLE[(CYCLE.indexOf(n.status) + 1) % CYCLE.length]; save(); return render();}
+            else if (t.dataset.dup) {const n = S.notes.find(x => x.id === t.dataset.dup); S.notes.push({...n, id: uid(), title: n.title + ' (copy)', date: today(), starred: false}); save(); return render();}
+            else if (t.dataset.del) {if (confirm('Delete this note?')) {S.notes = S.notes.filter(x => x.id !== t.dataset.del); save(); render();} return;}
+            else if (t.dataset.copy) {navigator.clipboard?.writeText(t.dataset.copy); t.textContent = 'Copied'; setTimeout(render, 900); return;}
+            else if (t.dataset.ren) {const c = S.classes.find(x => x.id === t.dataset.ren); const v = prompt('Rename class', c.name); if (v?.trim()) {c.name = v.trim(); save(); render();} return;}
+            else if (t.dataset.delc) {
+                const c = S.classes.find(x => x.id === t.dataset.delc);
+                if (!confirm(`Delete "${c.name}"? Notes move to Unsorted.`)) return;
+                const fb = S.classes.find(x => x.id !== c.id)?.id;
+                S.notes.forEach(n => {if (n.classId === c.id) n.classId = fb;});
+                S.classes = S.classes.filter(x => x.id !== c.id);
+                if (S.filters.classId === c.id) S.filters.classId = null; save(); render(); return;
+            }
+            if (window.innerWidth <= 900) closeNav();
+            render();
+        });
+
+        $('#q').oninput = e => {S.filters.q = e.target.value; renderList();};
+        $('#newBtn').onclick = () => openEd();
+        const closeNav = () => {document.body.classList.remove('nav-open'); $('#menuBtn').setAttribute('aria-expanded', 'false');};
+        $('#menuBtn').onclick = () => {const o = document.body.classList.toggle('nav-open'); $('#menuBtn').setAttribute('aria-expanded', o);};
+        $('#navScrim').onclick = closeNav;
+        $('#cancelBtn').onclick = closeEd; $('#saveBtn').onclick = saveNote;
+        $('#scrim').onclick = e => {if (e.target.id === 'scrim') closeEd();};
+        $('#jsonBtn').onclick = expJson; $('#mdBtn').onclick = expMd; $('#printBtn').onclick = () => print();
+        $('#importBtn').onclick = () => $('#file').click();
+        $('#file').onchange = e => {if (e.target.files[0]) impJson(e.target.files[0]); e.target.value = '';};
+        $('#themeBtn').onclick = () => {
+            S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme;
+            $('#themeBtn').innerHTML = svg(S.theme === 'dark' ? I.sun : I.moon); save();
+        };
+        document.addEventListener('keydown', e => {
+            const ty = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {e.preventDefault(); $('#q').focus();}
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('#scrim').hidden) {e.preventDefault(); saveNote();}
+            if (e.key === 'Escape') {closeEd(); closeNav();}
+            if (e.key === 'n' && !ty && $('#scrim').hidden) openEd();
+        });
+        let def = null;
+        window.addEventListener('beforeinstallprompt', e => {e.preventDefault(); def = e; $('#installBtn').hidden = false;});
+        $('#installBtn').onclick = async () => {if (!def) return; def.prompt(); await def.userChoice; def = null; $('#installBtn').hidden = true;};
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => { });
+
+        document.documentElement.dataset.theme = S.theme || 'dark';
+        $('#themeBtn').innerHTML = svg(S.theme === 'dark' ? I.sun : I.moon);
+        render();
+    </script>
+</body>
+
+</html>
