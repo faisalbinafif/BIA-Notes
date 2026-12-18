@@ -1,4 +1,4 @@
-const CACHE = 'bia-notes-v3';
+const CACHE = 'bia-notes-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
